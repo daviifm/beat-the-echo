@@ -1,6 +1,7 @@
 #include "wasm4.h"
 #include <stdlib.h>
 #define HERO_SIZE 8
+#define COIN_SIZE 8
 #define ECHO_DELAY 60
 
 typedef struct {
@@ -72,7 +73,7 @@ void update () {
     frame_counter += 1;
 
     *DRAW_COLORS = 2;
-    blit(smiley, hero_x, hero_y, 8, 8, BLIT_1BPP);
+    blit(smiley, hero_x, hero_y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
     *DRAW_COLORS = 3;
-    oval(coin_x, coin_y, 8, 8);
+    oval(coin_x, coin_y, COIN_SIZE, COIN_SIZE);
 }

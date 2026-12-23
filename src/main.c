@@ -2,7 +2,9 @@
 #include <stdlib.h>
 #define HERO_SIZE 8
 #define COIN_SIZE 8
+#define MAX_ECHOES 20
 #define ECHO_DELAY 60
+#define HISTORY_SIZE (MAX_ECHOES * ECHO_DELAY)
 
 typedef struct {
     int32_t x;
@@ -24,12 +26,13 @@ int32_t hero_x = 76;
 int32_t hero_y = 76;
 int32_t coin_x = 50;
 int32_t coin_y = 50;
-Position history[ECHO_DELAY];
+Position history[HISTORY_SIZE];
 int32_t frame_counter = 0;
+int32_t echo_counter = 0;
 
 void update () {
 
-    int32_t slot = frame_counter % ECHO_DELAY;
+    int32_t slot = frame_counter % HISTORY_SIZE;
 
     uint8_t gamepad = *GAMEPAD1;
     if (gamepad & BUTTON_LEFT) {
@@ -60,12 +63,16 @@ void update () {
     if ((hero_x + (HERO_SIZE - 1) >= coin_x) && (hero_y + (HERO_SIZE - 1) >= coin_y) && (hero_x <= coin_x + (HERO_SIZE - 1)) && (hero_y <= coin_y + (HERO_SIZE - 1))) {
         coin_x = rand() % (SCREEN_SIZE - HERO_SIZE);
         coin_y = rand() % (SCREEN_SIZE - HERO_SIZE);
+        if (echo_counter < MAX_ECHOES)
+            echo_counter += 1;
     }
     
-    if (frame_counter >= ECHO_DELAY) {
-        *DRAW_COLORS = 4;
-        blit(smiley, history[slot].x, history[slot].y, 8, 8, BLIT_1BPP);
-    }
+    for (int32_t i = 1; i <= echo_counter; i++) {
+            *DRAW_COLORS = 4;
+            int32_t past_frame = (frame_counter - i*ECHO_DELAY);
+            if (past_frame >= 0)
+                blit(smiley, history[past_frame % HISTORY_SIZE].x, history[past_frame % HISTORY_SIZE].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+        }
 
     history[slot].x = hero_x;
     history[slot].y = hero_y;

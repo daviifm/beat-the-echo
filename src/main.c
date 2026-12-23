@@ -1,6 +1,12 @@
 #include "wasm4.h"
 #include <stdlib.h>
 #define HERO_SIZE 8
+#define ECHO_DELAY 60
+
+typedef struct {
+    int32_t x;
+    int32_t y;
+} Position;
 
 const uint8_t smiley[] = {
     0b11000011,
@@ -17,9 +23,13 @@ int32_t hero_x = 76;
 int32_t hero_y = 76;
 int32_t coin_x = 50;
 int32_t coin_y = 50;
+Position history[ECHO_DELAY];
+int32_t frame_counter = 0;
 
 void update () {
-    
+
+    int32_t slot = frame_counter % ECHO_DELAY;
+
     uint8_t gamepad = *GAMEPAD1;
     if (gamepad & BUTTON_LEFT) {
         hero_x -= 1;
@@ -50,7 +60,19 @@ void update () {
         coin_x = rand() % (SCREEN_SIZE - HERO_SIZE);
         coin_y = rand() % (SCREEN_SIZE - HERO_SIZE);
     }
+    
+    if (frame_counter >= ECHO_DELAY) {
+        *DRAW_COLORS = 4;
+        blit(smiley, history[slot].x, history[slot].y, 8, 8, BLIT_1BPP);
+    }
 
+    history[slot].x = hero_x;
+    history[slot].y = hero_y;
+
+    frame_counter += 1;
+
+    *DRAW_COLORS = 2;
     blit(smiley, hero_x, hero_y, 8, 8, BLIT_1BPP);
+    *DRAW_COLORS = 3;
     oval(coin_x, coin_y, 8, 8);
 }

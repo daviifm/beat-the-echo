@@ -19,7 +19,6 @@ WASM_EXPORT("update") void update ();
 
 #define SCREEN_SIZE 160
 #define FONT_SIZE 8
-#define HERO_SIZE 8
 
 // ┌───────────────────────────────────────────────────────────────────────────┐
 // │                                                                           │

@@ -5,6 +5,7 @@
 #define COIN_SIZE 8
 #define MAX_ECHOES 20
 #define ECHO_DELAY 60
+#define HUD_HEIGHT 16
 #define HISTORY_SIZE (MAX_ECHOES * ECHO_DELAY)
 
 typedef struct {
@@ -52,8 +53,9 @@ void draw_score() {
     score_text[1] = (char)((score % 10) + '0');
     score_text[2] = '\0';
     *DRAW_COLORS = 3;
-    text("Score: ", 44, 10);
-    text(score_text, 94, 10);
+    text("Score: ", 45, 4);
+    text(score_text, 95, 4);
+    hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
 }
 
 void update () {
@@ -97,12 +99,12 @@ void update () {
         hero.x = 0;
     if ((hero.y) > SCREEN_SIZE - HERO_SIZE)
         hero.y = SCREEN_SIZE - HERO_SIZE;
-    if ((hero.y) < 0)
-        hero.y = 0;
+    if ((hero.y) < HUD_HEIGHT)
+        hero.y = HUD_HEIGHT;
 
     if (is_colliding(hero, coin)) {
         coin.x = rand() % (SCREEN_SIZE - HERO_SIZE);
-        coin.y = rand() % (SCREEN_SIZE - HERO_SIZE);
+        coin.y = rand() % (SCREEN_SIZE - HERO_SIZE - HUD_HEIGHT) + HUD_HEIGHT;
         score += 1;
         if (echo_counter < MAX_ECHOES)
             echo_counter += 1;

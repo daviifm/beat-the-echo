@@ -6,6 +6,7 @@
 #define MAX_ECHOES 20
 #define ECHO_DELAY 60
 #define HUD_HEIGHT 16
+#define COIN_LIFE (6 * ECHO_DELAY)
 #define HISTORY_SIZE (MAX_ECHOES * ECHO_DELAY)
 
 typedef struct {
@@ -31,6 +32,7 @@ int32_t frame_counter = 0;
 int32_t echo_counter = 0;
 bool game_over = false;
 int32_t score = 0;
+int32_t coin_timer = COIN_LIFE;
 
 bool is_colliding(Position a, Position b) {
     return (a.x + (HERO_SIZE - 1) >= b.x) && (a.y + (HERO_SIZE - 1) >= b.y) && (a.x <= b.x + (HERO_SIZE - 1)) && (a.y <= b.y + (HERO_SIZE - 1));
@@ -44,6 +46,7 @@ void reset_game() {
     frame_counter = 0;
     echo_counter = 0;
     score = 0;
+    coin_timer = COIN_LIFE;
     game_over = false;
 }
 
@@ -63,6 +66,7 @@ void next_coin() {
     coin.y = rand() % (SCREEN_SIZE - HERO_SIZE - HUD_HEIGHT) + HUD_HEIGHT;
     if (echo_counter < MAX_ECHOES)
             echo_counter += 1;
+    coin_timer = COIN_LIFE;
 }
 
 void update () {
@@ -109,8 +113,13 @@ void update () {
     if ((hero.y) < HUD_HEIGHT)
         hero.y = HUD_HEIGHT;
 
+    coin_timer -= 1;
+
     if (is_colliding(hero, coin)) {
         score += 1;
+        next_coin();
+    }
+    else if (coin_timer <= 0) {
         next_coin();
     }
     

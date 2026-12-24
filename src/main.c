@@ -4,9 +4,11 @@
 #define HERO_SIZE 8
 #define COIN_SIZE 8
 #define MAX_ECHOES 20
-#define ECHO_DELAY 60
 #define HUD_HEIGHT 16
-#define COIN_LIFE (6 * ECHO_DELAY)
+#define FPS 60
+#define ECHO_DELAY (1 * FPS)
+#define ECHO_GRACE (1 * FPS)
+#define COIN_LIFE (6 * FPS)
 #define HISTORY_SIZE (MAX_ECHOES * ECHO_DELAY)
 
 typedef struct {
@@ -33,6 +35,7 @@ int32_t echo_counter = 0;
 bool game_over = false;
 int32_t score = 0;
 int32_t coin_timer = COIN_LIFE;
+int32_t echo_grace[MAX_ECHOES + 1];
 
 bool is_colliding(Position a, Position b) {
     return (a.x + (HERO_SIZE - 1) >= b.x) && (a.y + (HERO_SIZE - 1) >= b.y) && (a.x <= b.x + (HERO_SIZE - 1)) && (a.y <= b.y + (HERO_SIZE - 1));
@@ -56,8 +59,8 @@ void draw_score() {
     score_text[1] = (char)((score % 10) + '0');
     score_text[2] = '\0';
     *DRAW_COLORS = 3;
-    text("Score: ", 45, 4);
-    text(score_text, 95, 4);
+    text("Score: ", 45, 3);
+    text(score_text, 95, 3);
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
     rect(0, 13, (uint32_t)((coin_timer * SCREEN_SIZE) / COIN_LIFE), 2);
 }
@@ -65,8 +68,10 @@ void draw_score() {
 void next_coin() {
     coin.x = rand() % (SCREEN_SIZE - HERO_SIZE);
     coin.y = rand() % (SCREEN_SIZE - HERO_SIZE - HUD_HEIGHT) + HUD_HEIGHT;
-    if (echo_counter < MAX_ECHOES)
+    if (echo_counter < MAX_ECHOES) {
             echo_counter += 1;
+            echo_grace[echo_counter] = ECHO_GRACE;
+    }
     coin_timer = COIN_LIFE;
 }
 
@@ -75,7 +80,6 @@ void update () {
     int32_t slot = frame_counter % HISTORY_SIZE;
 
     uint8_t gamepad = *GAMEPAD1;
-
 
     if (game_over) {
         *DRAW_COLORS = 4;
@@ -129,8 +133,13 @@ void update () {
             if (past_frame >= 0) {
                 *DRAW_COLORS = 4;
                 int32_t echo_slot = past_frame % HISTORY_SIZE;
-                blit(smiley, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
-                if (is_colliding(hero, history[echo_slot])) {
+                int32_t blink = echo_grace[i]% 10;
+                if (blink < 5)
+                    blit(smiley, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+                if (echo_grace[i] > 0) {
+                    echo_grace[i] -= 1; 
+                } 
+                else if (is_colliding(hero, history[echo_slot])) {
                     game_over = true;
                 }
             }

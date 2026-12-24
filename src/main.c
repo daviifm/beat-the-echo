@@ -68,11 +68,13 @@ void update () {
     }
     
     for (int32_t i = 1; i <= echo_counter; i++) {
-            *DRAW_COLORS = 4;
             int32_t past_frame = (frame_counter - i*ECHO_DELAY);
-            if (past_frame >= 0)
-                blit(smiley, history[past_frame % HISTORY_SIZE].x, history[past_frame % HISTORY_SIZE].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
-        }
+            if (past_frame >= 0) {
+                *DRAW_COLORS = 4;
+                int32_t echo_slot = past_frame % HISTORY_SIZE;
+                blit(smiley, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+            }
+    }
 
     history[slot].x = hero_x;
     history[slot].y = hero_y;

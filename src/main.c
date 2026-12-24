@@ -6,6 +6,7 @@
 #define MAX_ECHOES 20
 #define HUD_HEIGHT 16
 #define FPS 60
+#define CHIME_DELAY 5
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
 #define COIN_LIFE (6 * FPS)
@@ -44,6 +45,7 @@ int32_t coin_timer = COIN_LIFE;
 int32_t echo_grace[MAX_ECHOES + 1];
 int32_t title_timer = 0;
 int32_t high_score = 0;
+int32_t chime_timer = 0;
 
 bool is_colliding(Position a, Position b) {
     return (a.x + (HERO_SIZE - 1) >= b.x) && (a.y + (HERO_SIZE - 1) >= b.y) && (a.x <= b.x + (HERO_SIZE - 1)) && (a.y <= b.y + (HERO_SIZE - 1));
@@ -58,6 +60,7 @@ void reset_game() {
     echo_counter = 0;
     score = 0;
     coin_timer = COIN_LIFE;
+    chime_timer = 0;
     state = PLAYING;
 }
 
@@ -169,9 +172,17 @@ void update_playing() {
 
     coin_timer -= 1;
 
+    if (chime_timer > 0) {
+        chime_timer -= 1;
+        if (chime_timer == 0) {
+            tone(1175, 5 | (20 << 8), 40, TONE_PULSE1 | TONE_MODE3);
+        }
+    }
+
     if (is_colliding(hero, coin)) {
         score += 1;
-        tone(523 | (1046 << 16), 4 | (12 << 8), 40, TONE_PULSE1 | TONE_MODE3);
+        tone(784, 5, 40, TONE_PULSE1 | TONE_MODE3);
+        chime_timer = CHIME_DELAY;
         next_coin();
     }
     else if (coin_timer <= 0) {

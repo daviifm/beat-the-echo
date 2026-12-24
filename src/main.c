@@ -42,6 +42,7 @@ State state = TITLE;
 int32_t score = 0;
 int32_t coin_timer = COIN_LIFE;
 int32_t echo_grace[MAX_ECHOES + 1];
+int32_t title_timer = 0;
 
 bool is_colliding(Position a, Position b) {
     return (a.x + (HERO_SIZE - 1) >= b.x) && (a.y + (HERO_SIZE - 1) >= b.y) && (a.x <= b.x + (HERO_SIZE - 1)) && (a.y <= b.y + (HERO_SIZE - 1));
@@ -59,14 +60,19 @@ void reset_game() {
     state = PLAYING;
 }
 
+void draw_number(int32_t number, int32_t x, int32_t y) {
+    char number_text[3];
+    number_text[0] = (char)((number / 10) + '0');
+    number_text[1] = (char)((number % 10) + '0');
+    number_text[2] = '\0';
+    text(number_text, x, y);
+}
+
 void draw_score() {
-    char score_text[3];
-    score_text[0] = (char)((score / 10) + '0');
-    score_text[1] = (char)((score % 10) + '0');
-    score_text[2] = '\0';
+
     *DRAW_COLORS = 3;
     text("Score: ", 45, 3);
-    text(score_text, 95, 3);
+    draw_number(score, 95, 3);
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
     rect(0, 13, (uint32_t)((coin_timer * SCREEN_SIZE) / COIN_LIFE), 2);
 }
@@ -94,14 +100,18 @@ void update_title() {
     text("Echo", 64, 54);
 
     *DRAW_COLORS = 3;
-    text("Press X to Start", 16, 100);
+    int32_t blink = title_timer % 60;
+    if (blink < 40)
+        text("Press X to Start", 16, 100);
 
     uint8_t gamepad = *GAMEPAD1;
 
     if (gamepad & BUTTON_1) {
+        srand((uint32_t)title_timer);
         reset_game();
-        state = PLAYING;
     }
+
+    title_timer += 1;
 }
 
 void update_game_over() {
@@ -115,7 +125,6 @@ void update_game_over() {
 
     if (gamepad & BUTTON_1) {
         reset_game();
-        state = PLAYING;
     }
 }
 

@@ -38,7 +38,7 @@ Position coin = {50, 50};
 Position history[HISTORY_SIZE];
 int32_t frame_counter = 0;
 int32_t echo_counter = 0;
-State state = PLAYING;
+State state = TITLE;
 int32_t score = 0;
 int32_t coin_timer = COIN_LIFE;
 int32_t echo_grace[MAX_ECHOES + 1];
@@ -81,6 +81,29 @@ void next_coin() {
     coin_timer = COIN_LIFE;
 }
 
+void update_title() {
+
+    *DRAW_COLORS = 4;
+    text("Beat the", 48, 40);
+
+    *DRAW_COLORS = 2;
+    text("Echo", 64, 56);
+    *DRAW_COLORS = 3;
+    text("Echo", 64, 55);
+    *DRAW_COLORS = 4;
+    text("Echo", 64, 54);
+
+    *DRAW_COLORS = 3;
+    text("Press X to Start", 16, 100);
+
+    uint8_t gamepad = *GAMEPAD1;
+
+    if (gamepad & BUTTON_1) {
+        reset_game();
+        state = PLAYING;
+    }
+}
+
 void update_game_over() {
 
     *DRAW_COLORS = 4;
@@ -92,6 +115,7 @@ void update_game_over() {
 
     if (gamepad & BUTTON_1) {
         reset_game();
+        state = PLAYING;
     }
 }
 
@@ -168,6 +192,7 @@ void update_playing() {
 void update () {
     switch (state) {
         case TITLE:
+            update_title();
             break;
         case PLAYING:
             update_playing();

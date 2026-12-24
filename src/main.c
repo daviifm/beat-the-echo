@@ -52,8 +52,9 @@ void update () {
 
 
     if (game_over) {
+        *DRAW_COLORS = 4;
         text("Game Over!", 40, 60);
-        text("Press X to Restart", 10, 80);
+        text("Press X to Restart", 8, 80);
 
         if (gamepad & BUTTON_1) {
             reset_game();
@@ -100,7 +101,6 @@ void update () {
                 int32_t echo_slot = past_frame % HISTORY_SIZE;
                 blit(smiley, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
                 if (is_colliding(hero, history[echo_slot])) {
-                    *DRAW_COLORS = 2;
                     game_over = true;
                 }
             }

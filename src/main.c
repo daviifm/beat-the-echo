@@ -28,9 +28,20 @@ Position coin = {50, 50};
 Position history[HISTORY_SIZE];
 int32_t frame_counter = 0;
 int32_t echo_counter = 0;
+bool game_over = false;
 
 bool is_colliding(Position a, Position b) {
     return (a.x + (HERO_SIZE - 1) >= b.x) && (a.y + (HERO_SIZE - 1) >= b.y) && (a.x <= b.x + (HERO_SIZE - 1)) && (a.y <= b.y + (HERO_SIZE - 1));
+}
+
+void reset_game() {
+    hero.x = 76;
+    hero.y = 76;
+    coin.x = 50;
+    coin.y = 50;
+    frame_counter = 0;
+    echo_counter = 0;
+    game_over = false;
 }
 
 void update () {
@@ -38,6 +49,18 @@ void update () {
     int32_t slot = frame_counter % HISTORY_SIZE;
 
     uint8_t gamepad = *GAMEPAD1;
+
+
+    if (game_over) {
+        text("Game Over!", 40, 60);
+        text("Press X to Restart", 10, 80);
+
+        if (gamepad & BUTTON_1) {
+            reset_game();
+        }
+        return;
+    }
+
     if (gamepad & BUTTON_LEFT) {
         hero.x -= 1;
     }
@@ -78,7 +101,7 @@ void update () {
                 blit(smiley, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
                 if (is_colliding(hero, history[echo_slot])) {
                     *DRAW_COLORS = 2;
-                    text("HIT!", 10, 10);
+                    game_over = true;
                 }
             }
     }

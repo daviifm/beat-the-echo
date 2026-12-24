@@ -76,6 +76,10 @@ void update () {
                 *DRAW_COLORS = 4;
                 int32_t echo_slot = past_frame % HISTORY_SIZE;
                 blit(smiley, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+                if (is_colliding(hero, history[echo_slot])) {
+                    *DRAW_COLORS = 2;
+                    text("HIT!", 10, 10);
+                }
             }
     }
 

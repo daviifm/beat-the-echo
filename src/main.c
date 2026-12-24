@@ -97,8 +97,10 @@ void start () {
 
 void update_title() {
 
-    *DRAW_COLORS = 4;
+    *DRAW_COLORS = 2;
     text("Beat the", 48, 40);
+    *DRAW_COLORS = 3;
+    text("Beat the", 48, 39);
 
     *DRAW_COLORS = 2;
     text("Echo", 64, 56);

@@ -43,6 +43,7 @@ int32_t score = 0;
 int32_t coin_timer = COIN_LIFE;
 int32_t echo_grace[MAX_ECHOES + 1];
 int32_t title_timer = 0;
+int32_t high_score = 0;
 
 bool is_colliding(Position a, Position b) {
     return (a.x + (HERO_SIZE - 1) >= b.x) && (a.y + (HERO_SIZE - 1) >= b.y) && (a.x <= b.x + (HERO_SIZE - 1)) && (a.y <= b.y + (HERO_SIZE - 1));
@@ -87,6 +88,10 @@ void next_coin() {
     coin_timer = COIN_LIFE;
 }
 
+void start () {
+    diskr(&high_score, sizeof(high_score));
+}
+
 void update_title() {
 
     *DRAW_COLORS = 4;
@@ -119,8 +124,11 @@ void update_game_over() {
     *DRAW_COLORS = 4;
     text("Game Over!", 40, 60);
     text("Press X to Restart", 8, 80);
-    draw_score();
-
+    *DRAW_COLORS = 3;
+    text("Score: ", 45, 3);
+    draw_number(score, 95, 3);
+    text("High Score: ", 24, 120);
+    draw_number(high_score, 116, 120);
     uint8_t gamepad = *GAMEPAD1;
 
     if (gamepad & BUTTON_1) {
@@ -182,6 +190,10 @@ void update_playing() {
                 } 
                 else if (is_colliding(hero, history[echo_slot])) {
                     state = GAME_OVER;
+                    if (score > high_score) {
+                        high_score = score;
+                        diskw(&high_score, sizeof(high_score));
+                    }
                 }
             }
     }

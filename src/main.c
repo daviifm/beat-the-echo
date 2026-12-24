@@ -16,6 +16,12 @@ typedef struct {
     int32_t y;
 } Position;
 
+typedef enum {
+    TITLE,
+    PLAYING,
+    GAME_OVER
+} State;
+
 const uint8_t smiley[] = {
     0b11000011,
     0b10000001,
@@ -32,7 +38,7 @@ Position coin = {50, 50};
 Position history[HISTORY_SIZE];
 int32_t frame_counter = 0;
 int32_t echo_counter = 0;
-bool game_over = false;
+State state = PLAYING;
 int32_t score = 0;
 int32_t coin_timer = COIN_LIFE;
 int32_t echo_grace[MAX_ECHOES + 1];
@@ -50,7 +56,7 @@ void reset_game() {
     echo_counter = 0;
     score = 0;
     coin_timer = COIN_LIFE;
-    game_over = false;
+    state = PLAYING;
 }
 
 void draw_score() {
@@ -75,23 +81,25 @@ void next_coin() {
     coin_timer = COIN_LIFE;
 }
 
-void update () {
+void update_game_over() {
+
+    *DRAW_COLORS = 4;
+    text("Game Over!", 40, 60);
+    text("Press X to Restart", 8, 80);
+    draw_score();
+
+    uint8_t gamepad = *GAMEPAD1;
+
+    if (gamepad & BUTTON_1) {
+        reset_game();
+    }
+}
+
+void update_playing() {
 
     int32_t slot = frame_counter % HISTORY_SIZE;
 
     uint8_t gamepad = *GAMEPAD1;
-
-    if (game_over) {
-        *DRAW_COLORS = 4;
-        text("Game Over!", 40, 60);
-        text("Press X to Restart", 8, 80);
-        draw_score();
-
-        if (gamepad & BUTTON_1) {
-            reset_game();
-        }
-        return;
-    }
 
     if (gamepad & BUTTON_LEFT) {
         hero.x -= 1;
@@ -140,7 +148,7 @@ void update () {
                     echo_grace[i] -= 1; 
                 } 
                 else if (is_colliding(hero, history[echo_slot])) {
-                    game_over = true;
+                    state = GAME_OVER;
                 }
             }
     }
@@ -155,4 +163,18 @@ void update () {
     oval(coin.x, coin.y, COIN_SIZE, COIN_SIZE);
 
     draw_score();
+}
+
+void update () {
+    switch (state) {
+        case TITLE:
+            break;
+        case PLAYING:
+            update_playing();
+            break;
+        case GAME_OVER:
+            update_game_over();
+            break;
+    }
+
 }

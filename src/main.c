@@ -59,6 +59,7 @@ void draw_score() {
     text("Score: ", 45, 4);
     text(score_text, 95, 4);
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
+    rect(0, 13, (uint32_t)((coin_timer * SCREEN_SIZE) / COIN_LIFE), 2);
 }
 
 void next_coin() {

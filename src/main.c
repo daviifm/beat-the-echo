@@ -171,9 +171,11 @@ void update_playing() {
 
     if (is_colliding(hero, coin)) {
         score += 1;
+        tone(523 | (1046 << 16), 4 | (12 << 8), 40, TONE_PULSE1 | TONE_MODE3);
         next_coin();
     }
     else if (coin_timer <= 0) {
+        tone(220 | (110 << 16), 5 | (20 << 8), 60, TONE_TRIANGLE);
         next_coin();
     }
     
@@ -190,6 +192,7 @@ void update_playing() {
                 } 
                 else if (is_colliding(hero, history[echo_slot])) {
                     state = GAME_OVER;
+                    tone(400 | (80 << 16), 10 | (50 << 8), 50, TONE_PULSE2 | TONE_MODE3);
                     if (score > high_score) {
                         high_score = score;
                         diskw(&high_score, sizeof(high_score));

@@ -58,6 +58,13 @@ void draw_score() {
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
 }
 
+void next_coin() {
+    coin.x = rand() % (SCREEN_SIZE - HERO_SIZE);
+    coin.y = rand() % (SCREEN_SIZE - HERO_SIZE - HUD_HEIGHT) + HUD_HEIGHT;
+    if (echo_counter < MAX_ECHOES)
+            echo_counter += 1;
+}
+
 void update () {
 
     int32_t slot = frame_counter % HISTORY_SIZE;
@@ -103,11 +110,8 @@ void update () {
         hero.y = HUD_HEIGHT;
 
     if (is_colliding(hero, coin)) {
-        coin.x = rand() % (SCREEN_SIZE - HERO_SIZE);
-        coin.y = rand() % (SCREEN_SIZE - HERO_SIZE - HUD_HEIGHT) + HUD_HEIGHT;
         score += 1;
-        if (echo_counter < MAX_ECHOES)
-            echo_counter += 1;
+        next_coin();
     }
     
     for (int32_t i = 1; i <= echo_counter; i++) {

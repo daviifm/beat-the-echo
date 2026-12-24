@@ -72,8 +72,8 @@ void draw_number(int32_t number, int32_t x, int32_t y) {
 void draw_score() {
 
     *DRAW_COLORS = 3;
-    text("Score: ", 45, 3);
-    draw_number(score, 95, 3);
+    text("Score: ", 46, 3);
+    draw_number(score, 98, 3);
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
     rect(0, 13, (uint32_t)((coin_timer * SCREEN_SIZE) / COIN_LIFE), 2);
 }
@@ -125,10 +125,10 @@ void update_game_over() {
     text("Game Over!", 40, 60);
     text("Press X to Restart", 8, 80);
     *DRAW_COLORS = 3;
-    text("Score: ", 45, 3);
-    draw_number(score, 95, 3);
-    text("High Score: ", 24, 120);
-    draw_number(high_score, 116, 120);
+    text("Score: ", 46, 3);
+    draw_number(score, 98, 3);
+    text("High Score: ", 26, 120);
+    draw_number(high_score, 118, 120);
     uint8_t gamepad = *GAMEPAD1;
 
     if (gamepad & BUTTON_1) {

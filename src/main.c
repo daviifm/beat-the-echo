@@ -23,16 +23,8 @@ typedef enum {
     GAME_OVER
 } State;
 
-const uint8_t smiley[] = {
-    0b11000011,
-    0b10000001,
-    0b00100100,
-    0b00100100,
-    0b00000000,
-    0b00100100,
-    0b10011001,
-    0b11000011,
-};
+const uint8_t note[8] = { 0xc0,0xde,0xc0,0xde,0xde,0x9c,0x18,0x18 };
+const uint8_t tape[16] = { 0xff,0xff,0x00,0x00,0x2a,0xa8,0x2c,0x38,0x2a,0xa8,0x15,0x54,0x00,0x00,0xff,0xff };
 
 Position hero = {76, 76};
 Position coin = {50, 50};
@@ -204,7 +196,7 @@ void update_playing() {
                 int32_t echo_slot = past_frame % HISTORY_SIZE;
                 int32_t blink = echo_grace[i]% 10;
                 if (blink < 5)
-                    blit(smiley, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+                    blit(note, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
                 if (echo_grace[i] > 0) {
                     echo_grace[i] -= 1; 
                 } 
@@ -224,9 +216,9 @@ void update_playing() {
     frame_counter += 1;
 
     *DRAW_COLORS = 3;
-    blit(smiley, hero.x, hero.y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
-    *DRAW_COLORS = 4;
-    oval(coin.x, coin.y, COIN_SIZE, COIN_SIZE);
+    blit(note, hero.x, hero.y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+    *DRAW_COLORS = 0x0234;
+    blit(tape, coin.x, coin.y, COIN_SIZE, COIN_SIZE, BLIT_2BPP);
 
     draw_score();
 }

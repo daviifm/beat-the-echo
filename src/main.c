@@ -7,6 +7,7 @@
 #define HUD_HEIGHT 16
 #define FPS 60
 #define CHIME_DELAY 5
+#define ECHO_HITBOX 6
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
 #define COIN_LIFE (6 * FPS)
@@ -39,8 +40,8 @@ int32_t title_timer = 0;
 int32_t high_score = 0;
 int32_t chime_timer = 0;
 
-bool is_colliding(Position a, Position b) {
-    return (a.x + (HERO_SIZE - 1) >= b.x) && (a.y + (HERO_SIZE - 1) >= b.y) && (a.x <= b.x + (HERO_SIZE - 1)) && (a.y <= b.y + (HERO_SIZE - 1));
+bool is_colliding(Position a, Position b, int32_t size) {
+    return (a.x + (size - 1) >= b.x) && (a.y + (size - 1) >= b.y) && (a.x <= b.x + (size - 1)) && (a.y <= b.y + (size - 1));
 }
 
 void reset_game() {
@@ -178,7 +179,7 @@ void update_playing() {
         }
     }
 
-    if (is_colliding(hero, coin)) {
+    if (is_colliding(hero, coin, HERO_SIZE)) {
         score += 1;
         tone(784, 5, 40, TONE_PULSE1 | TONE_MODE3);
         chime_timer = CHIME_DELAY;
@@ -200,7 +201,7 @@ void update_playing() {
                 if (echo_grace[i] > 0) {
                     echo_grace[i] -= 1; 
                 } 
-                else if (is_colliding(hero, history[echo_slot])) {
+                else if (is_colliding(hero, history[echo_slot], ECHO_HITBOX)) {
                     state = GAME_OVER;
                     tone(400 | (80 << 16), 10 | (50 << 8), 50, TONE_PULSE2 | TONE_MODE3);
                     if (score > high_score) {

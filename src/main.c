@@ -64,17 +64,25 @@ void reset_game() {
     state = PLAYING;
 }
 
+void draw_text(const char* message, int32_t x, int32_t y) {
+    *DRAW_COLORS = 2;
+    text(message, x + 1, y);
+    *DRAW_COLORS = 3;
+    text(message, x - 1, y);
+    *DRAW_COLORS = 4;
+    text(message, x, y);
+}
+
 void draw_number(int32_t number, int32_t x, int32_t y) {
     char number_text[3];
     number_text[0] = (char)((number / 10) + '0');
     number_text[1] = (char)((number % 10) + '0');
     number_text[2] = '\0';
-    text(number_text, x, y);
+    draw_text(number_text, x, y);
 }
 
 void draw_score() {
-    *DRAW_COLORS = 4;
-    text("Score: ", 46, 3);
+    draw_text("Score: ", 46, 3);
     draw_number(score, 98, 3);
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
     rect(0, 13, (uint32_t)((coin_timer * SCREEN_SIZE) / COIN_LIFE), 2);
@@ -100,10 +108,7 @@ void start () {
 
 void update_title() {
 
-    *DRAW_COLORS = 3;
-    text("Beat the", 48, 40);
-    *DRAW_COLORS = 4;
-    text("Beat the", 48, 39);
+    draw_text("Beat the", 48, 40);
 
     *DRAW_COLORS = 2;
     text("Echo", 64, 56);
@@ -112,10 +117,9 @@ void update_title() {
     *DRAW_COLORS = 4;
     text("Echo", 64, 54);
 
-    *DRAW_COLORS = 4;
     int32_t blink = title_timer % 60;
     if (blink < 40)
-        text("Press X to Start", 16, 100);
+        draw_text("Press X to Start", 16, 100);
 
     uint8_t gamepad = *GAMEPAD1;
 
@@ -129,13 +133,11 @@ void update_title() {
 
 void update_game_over() {
 
-    *DRAW_COLORS = 4;
-    text("Game Over!", 40, 60);
-    text("Press X to Restart", 8, 80);
-    *DRAW_COLORS = 4;
-    text("Score: ", 46, 3);
+    draw_text("Game Over!", 40, 60);
+    draw_text("Press X to Restart", 8, 80);
+    draw_text("Score: ", 46, 3);
     draw_number(score, 98, 3);
-    text("High Score: ", 26, 120);
+    draw_text("High Score: ", 26, 120);
     draw_number(high_score, 118, 120);
     uint8_t gamepad = *GAMEPAD1;
 

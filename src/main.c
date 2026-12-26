@@ -101,7 +101,7 @@ void next_coin() {
 void start () {
     diskr(&high_score, sizeof(high_score));
     PALETTE[0] = 0x1f171d;
-    PALETTE[1] = 0x5849d5;
+    PALETTE[1] = 0x6a4fe6;
     PALETTE[2] = 0xfc3080;
     PALETTE[3] = 0xe8f0c4;
 }

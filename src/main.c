@@ -2,15 +2,14 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #define HERO_SIZE 8
-#define COIN_SIZE 8
+#define TAPE_SIZE 8
 #define MAX_ECHOES 20
 #define HUD_HEIGHT 16
 #define FPS 60
-#define CHIME_DELAY 5
 #define ECHO_HITBOX 6
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
-#define COIN_LIFE (6 * FPS)
+#define TAPE_LIFE (6 * FPS)
 #define HISTORY_SIZE (MAX_ECHOES * ECHO_DELAY)
 
 typedef struct {
@@ -24,21 +23,22 @@ typedef enum {
     GAME_OVER
 } State;
 
-const uint8_t note[8] = { 0xc0,0xde,0xc0,0xde,0xde,0x9c,0x18,0x18 };
-const uint8_t tape[16] = { 0xff,0xff,0x00,0x00,0x2a,0xa8,0x2c,0x38,0x2a,0xa8,0x15,0x54,0x00,0x00,0xff,0xff };
+const uint8_t note_sprite[8] = { 0xc0,0xde,0xc0,0xde,0xde,0x9c,0x18,0x18 };
+const uint8_t tape_sprite[16] = { 0xff,0xff,0x00,0x00,0x2a,0xa8,0x2c,0x38,0x2a,0xa8,0x15,0x54,0x00,0x00,0xff,0xff };
 
 Position hero = {76, 76};
-Position coin = {50, 50};
+Position tape = {50, 50};
 Position history[HISTORY_SIZE];
 int32_t frame_counter = 0;
 int32_t echo_counter = 0;
 State state = TITLE;
 int32_t score = 0;
-int32_t coin_timer = COIN_LIFE;
+int32_t tape_timer = TAPE_LIFE;
 int32_t echo_grace[MAX_ECHOES + 1];
 int32_t title_timer = 0;
 int32_t high_score = 0;
-int32_t chime_timer = 0;
+const int32_t scale[5] = {523, 587, 659, 784, 880};
+int32_t note_history[HISTORY_SIZE]; 
 
 bool is_colliding(Position a, Position b, int32_t size) {
     return (a.x + (size - 1) >= b.x) && (a.y + (size - 1) >= b.y) && (a.x <= b.x + (size - 1)) && (a.y <= b.y + (size - 1));
@@ -47,13 +47,12 @@ bool is_colliding(Position a, Position b, int32_t size) {
 void reset_game() {
     hero.x = 76;
     hero.y = 76;
-    coin.x = 50;
-    coin.y = 50;
+    tape.x = 50;
+    tape.y = 50;
     frame_counter = 0;
     echo_counter = 0;
     score = 0;
-    coin_timer = COIN_LIFE;
-    chime_timer = 0;
+    tape_timer = TAPE_LIFE;
     state = PLAYING;
 }
 
@@ -77,18 +76,19 @@ void draw_number(int32_t number, int32_t x, int32_t y) {
 void draw_score() {
     draw_text("Score: ", 46, 3);
     draw_number(score, 98, 3);
+    *DRAW_COLORS = 4;
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
-    rect(0, 13, (uint32_t)((coin_timer * SCREEN_SIZE) / COIN_LIFE), 2);
+    rect(0, 13, (uint32_t)((tape_timer * SCREEN_SIZE) / TAPE_LIFE), 2);
 }
 
-void next_coin() {
-    coin.x = rand() % (SCREEN_SIZE - HERO_SIZE);
-    coin.y = rand() % (SCREEN_SIZE - HERO_SIZE - HUD_HEIGHT) + HUD_HEIGHT;
+void next_tape() {
+    tape.x = rand() % (SCREEN_SIZE - TAPE_SIZE);
+    tape.y = rand() % (SCREEN_SIZE - TAPE_SIZE - HUD_HEIGHT) + HUD_HEIGHT;
     if (echo_counter < MAX_ECHOES) {
             echo_counter += 1;
             echo_grace[echo_counter] = ECHO_GRACE;
     }
-    coin_timer = COIN_LIFE;
+    tape_timer = TAPE_LIFE;
 }
 
 void start () {
@@ -170,24 +170,18 @@ void update_playing() {
     if ((hero.y) < HUD_HEIGHT)
         hero.y = HUD_HEIGHT;
 
-    coin_timer -= 1;
+    tape_timer -= 1;
+    int32_t played = 0;
 
-    if (chime_timer > 0) {
-        chime_timer -= 1;
-        if (chime_timer == 0) {
-            tone(1175, 5 | (20 << 8), 40, TONE_PULSE1 | TONE_MODE3);
-        }
-    }
-
-    if (is_colliding(hero, coin, HERO_SIZE)) {
+    if (is_colliding(hero, tape, HERO_SIZE)) {
+        played = scale[score % 5];
+        tone((uint32_t)played, 5 | (20 << 8), 40, TONE_PULSE1 | TONE_MODE3);
         score += 1;
-        tone(784, 5, 40, TONE_PULSE1 | TONE_MODE3);
-        chime_timer = CHIME_DELAY;
-        next_coin();
+        next_tape();
     }
-    else if (coin_timer <= 0) {
-        tone(220 | (110 << 16), 5 | (20 << 8), 60, TONE_TRIANGLE);
-        next_coin();
+    else if (tape_timer <= 0) {
+        tone(440 | (110 << 16), 5 | (30 << 8), 80, TONE_TRIANGLE);
+        next_tape();
     }
     
     for (int32_t i = 1; i <= echo_counter; i++) {
@@ -195,9 +189,11 @@ void update_playing() {
             if (past_frame >= 0) {
                 *DRAW_COLORS = 2;
                 int32_t echo_slot = past_frame % HISTORY_SIZE;
+                if (note_history[echo_slot] > 0 && i <= 3)
+                    tone((uint32_t)note_history[echo_slot], 5 | (20 << 8), (uint32_t)(32 - i*8), TONE_PULSE2 | TONE_MODE3);
                 int32_t blink = echo_grace[i]% 10;
                 if (blink < 5)
-                    blit(note, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+                    blit(note_sprite, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
                 if (echo_grace[i] > 0) {
                     echo_grace[i] -= 1; 
                 } 
@@ -213,13 +209,14 @@ void update_playing() {
     }
 
     history[slot] = hero;
+    note_history[slot] = played; 
 
     frame_counter += 1;
 
     *DRAW_COLORS = 3;
-    blit(note, hero.x, hero.y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+    blit(note_sprite, hero.x, hero.y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
     *DRAW_COLORS = 0x0234;
-    blit(tape, coin.x, coin.y, COIN_SIZE, COIN_SIZE, BLIT_2BPP);
+    blit(tape_sprite, tape.x, tape.y, TAPE_SIZE, TAPE_SIZE, BLIT_2BPP);
 
     draw_score();
 }

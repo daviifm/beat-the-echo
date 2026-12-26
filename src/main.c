@@ -73,8 +73,7 @@ void draw_number(int32_t number, int32_t x, int32_t y) {
 }
 
 void draw_score() {
-
-    *DRAW_COLORS = 3;
+    *DRAW_COLORS = 4;
     text("Score: ", 46, 3);
     draw_number(score, 98, 3);
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
@@ -93,13 +92,17 @@ void next_coin() {
 
 void start () {
     diskr(&high_score, sizeof(high_score));
+    PALETTE[0] = 0x1f171d;
+    PALETTE[1] = 0x5849d5;
+    PALETTE[2] = 0xfc3080;
+    PALETTE[3] = 0xe8f0c4;
 }
 
 void update_title() {
 
-    *DRAW_COLORS = 2;
-    text("Beat the", 48, 40);
     *DRAW_COLORS = 3;
+    text("Beat the", 48, 40);
+    *DRAW_COLORS = 4;
     text("Beat the", 48, 39);
 
     *DRAW_COLORS = 2;
@@ -109,7 +112,7 @@ void update_title() {
     *DRAW_COLORS = 4;
     text("Echo", 64, 54);
 
-    *DRAW_COLORS = 3;
+    *DRAW_COLORS = 4;
     int32_t blink = title_timer % 60;
     if (blink < 40)
         text("Press X to Start", 16, 100);
@@ -129,7 +132,7 @@ void update_game_over() {
     *DRAW_COLORS = 4;
     text("Game Over!", 40, 60);
     text("Press X to Restart", 8, 80);
-    *DRAW_COLORS = 3;
+    *DRAW_COLORS = 4;
     text("Score: ", 46, 3);
     draw_number(score, 98, 3);
     text("High Score: ", 26, 120);
@@ -195,7 +198,7 @@ void update_playing() {
     for (int32_t i = 1; i <= echo_counter; i++) {
             int32_t past_frame = (frame_counter - i*ECHO_DELAY);
             if (past_frame >= 0) {
-                *DRAW_COLORS = 4;
+                *DRAW_COLORS = 2;
                 int32_t echo_slot = past_frame % HISTORY_SIZE;
                 int32_t blink = echo_grace[i]% 10;
                 if (blink < 5)
@@ -218,9 +221,9 @@ void update_playing() {
 
     frame_counter += 1;
 
-    *DRAW_COLORS = 2;
-    blit(smiley, hero.x, hero.y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
     *DRAW_COLORS = 3;
+    blit(smiley, hero.x, hero.y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+    *DRAW_COLORS = 4;
     oval(coin.x, coin.y, COIN_SIZE, COIN_SIZE);
 
     draw_score();

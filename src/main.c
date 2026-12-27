@@ -39,6 +39,8 @@ int32_t title_timer = 0;
 int32_t high_score = 0;
 const int32_t scale[5] = {523, 587, 659, 784, 880};
 int32_t note_history[HISTORY_SIZE]; 
+uint8_t previous_gamepad = 0;
+uint8_t pressed = 0;
 
 bool is_colliding(Position a, Position b, int32_t size) {
     return (a.x + (size - 1) >= b.x) && (a.y + (size - 1) >= b.y) && (a.x <= b.x + (size - 1)) && (a.y <= b.y + (size - 1));
@@ -114,9 +116,7 @@ void update_title() {
     if (blink < 40)
         draw_text("Press X to Start", 16, 100);
 
-    uint8_t gamepad = *GAMEPAD1;
-
-    if (gamepad & BUTTON_1) {
+    if (pressed & BUTTON_1) {
         srand((uint32_t)title_timer);
         reset_game();
     }
@@ -132,9 +132,8 @@ void update_game_over() {
     draw_number(score, 98, 3);
     draw_text("High Score: ", 26, 120);
     draw_number(high_score, 118, 120);
-    uint8_t gamepad = *GAMEPAD1;
 
-    if (gamepad & BUTTON_1) {
+    if (pressed & BUTTON_1) {
         reset_game();
     }
 }
@@ -222,6 +221,9 @@ void update_playing() {
 }
 
 void update () {
+    uint8_t gamepad = *GAMEPAD1;
+    pressed = gamepad & ~previous_gamepad;
+    previous_gamepad = gamepad;
     switch (state) {
         case TITLE:
             update_title();

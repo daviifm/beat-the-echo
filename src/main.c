@@ -19,6 +19,7 @@ typedef struct {
 
 typedef enum {
     TITLE,
+    INTRO,
     PLAYING,
     GAME_OVER
 } State;
@@ -118,10 +119,28 @@ void update_title() {
 
     if (pressed & BUTTON_1) {
         srand((uint32_t)title_timer);
-        reset_game();
+        state = INTRO;
     }
 
     title_timer += 1;
+}
+
+void update_intro() {
+    draw_text("Welcome!", 48, 20);
+    *DRAW_COLORS = 3;
+    blit(note_sprite, 4, 52, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+    draw_text("This is you", 20, 52);
+    *DRAW_COLORS = 0x0234;
+    blit(tape_sprite, 4, 76, TAPE_SIZE, TAPE_SIZE, BLIT_2BPP);
+    draw_text("This is a tape", 20, 76);
+    *DRAW_COLORS = 2;
+    blit(note_sprite, 4, 100, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+    draw_text("This is your echo", 20, 100);
+    draw_text("Press X", 52, 136);
+
+    if (pressed & BUTTON_1) {
+        reset_game();
+    }
 }
 
 void update_game_over() {
@@ -227,6 +246,9 @@ void update () {
     switch (state) {
         case TITLE:
             update_title();
+            break;
+        case INTRO:
+            update_intro();
             break;
         case PLAYING:
             update_playing();

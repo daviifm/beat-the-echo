@@ -20,6 +20,7 @@ typedef struct {
 typedef enum {
     TITLE,
     INTRO,
+    RULES,
     PLAYING,
     GAME_OVER
 } State;
@@ -136,7 +137,28 @@ void update_intro() {
     *DRAW_COLORS = 2;
     blit(note_sprite, 4, 100, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
     draw_text("This is your echo", 20, 100);
-    draw_text("Press X", 52, 136);
+    int32_t blink = title_timer % 60;
+    if (blink < 40)
+        draw_text("Press X", 52, 136);
+
+    title_timer += 1;
+
+    if (pressed & BUTTON_1) {
+        state = RULES;
+    }
+}
+
+void update_rules() {
+    draw_text("Grab more than", 24, 24);
+    draw_text("15 tapes to win", 20, 36);
+    draw_text("Avoid your echoes", 12, 60);
+    draw_text("Watch the timer", 20, 84);
+    draw_text("Good luck!", 40, 108);
+    int32_t blink = title_timer % 60;
+    if (blink < 40)
+        draw_text("Press X", 52, 136);
+
+    title_timer += 1;
 
     if (pressed & BUTTON_1) {
         reset_game();
@@ -249,6 +271,9 @@ void update () {
             break;
         case INTRO:
             update_intro();
+            break;
+        case RULES:
+            update_rules();
             break;
         case PLAYING:
             update_playing();

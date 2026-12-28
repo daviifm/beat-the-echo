@@ -1,5 +1,6 @@
 #include "wasm4.h"
 #include <stdlib.h>
+#include <string.h>
 #include <stdbool.h>
 #define HERO_SIZE 8
 #define TAPE_SIZE 8
@@ -7,6 +8,7 @@
 #define HUD_HEIGHT 16
 #define FPS 60
 #define ECHO_HITBOX 6
+#define GOAL 15
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
 #define TAPE_LIFE (6 * FPS)
@@ -17,16 +19,33 @@ typedef struct {
     int32_t y;
 } Position;
 
+typedef struct {
+    const char* message;
+    int32_t y;
+    int32_t time;
+    int32_t color;
+} Line;
+
 typedef enum {
     TITLE,
     INTRO,
     RULES,
+    TRANSITION,
     PLAYING,
     GAME_OVER
 } State;
 
 const uint8_t note_sprite[8] = { 0xc0,0xde,0xc0,0xde,0xde,0x9c,0x18,0x18 };
 const uint8_t tape_sprite[16] = { 0xff,0xff,0x00,0x00,0x2a,0xa8,0x2c,0x38,0x2a,0xa8,0x15,0x54,0x00,0x00,0xff,0xff };
+const Line page_1[6] = {
+    {"Congratulations!", 24, 0, 0},
+    {"You beat the echoes", 40, 90, 0},
+    {"But...", 64, 270, 4},
+    {"You don't think", 88, 360, 4},
+    {"it's over", 100, 360, 4},
+    {"do you?", 124, 480, 4}
+
+};
 
 Position hero = {76, 76};
 Position tape = {50, 50};
@@ -43,6 +62,8 @@ const int32_t scale[5] = {523, 587, 659, 784, 880};
 int32_t note_history[HISTORY_SIZE]; 
 uint8_t previous_gamepad = 0;
 uint8_t pressed = 0;
+int32_t transition_timer = 0;
+int32_t transition_page = 0;
 
 bool is_colliding(Position a, Position b, int32_t size) {
     return (a.x + (size - 1) >= b.x) && (a.y + (size - 1) >= b.y) && (a.x <= b.x + (size - 1)) && (a.y <= b.y + (size - 1));
@@ -83,6 +104,19 @@ void draw_score() {
     *DRAW_COLORS = 4;
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
     rect(0, 13, (uint32_t)((tape_timer * SCREEN_SIZE) / TAPE_LIFE), 2);
+}
+
+void draw_page(const Line* lines, int32_t count) {
+    for (int32_t i = 0; i < count && transition_timer >= lines[i].time; i++) {
+        int32_t x = ((SCREEN_SIZE / 2) - 4 * (int32_t)strlen(lines[i].message));
+        if (lines[i].color == 0) {
+            draw_text(lines[i].message, x, lines[i].y);
+        }
+        else {
+            *DRAW_COLORS = (uint16_t)lines[i].color;
+            text(lines[i].message, x, lines[i].y);
+        }
+    }
 }
 
 void next_tape() {
@@ -165,6 +199,11 @@ void update_rules() {
     }
 }
 
+void update_transition() {
+    draw_page(page_1, 6);
+    transition_timer += 1;
+}
+
 void update_game_over() {
 
     draw_text("Game Over!", 40, 60);
@@ -238,7 +277,14 @@ void update_playing() {
                     echo_grace[i] -= 1; 
                 } 
                 else if (is_colliding(hero, history[echo_slot], ECHO_HITBOX)) {
-                    state = GAME_OVER;
+                    if(score > GOAL) {
+                        state = TRANSITION;
+                        transition_page = 1;
+                        transition_timer = 0;
+                    }
+                    else {
+                        state = GAME_OVER;
+                    }
                     tone(400 | (80 << 16), 10 | (50 << 8), 50, TONE_PULSE2 | TONE_MODE3);
                     if (score > high_score) {
                         high_score = score;
@@ -274,6 +320,9 @@ void update () {
             break;
         case RULES:
             update_rules();
+            break;
+        case TRANSITION:
+            update_transition();
             break;
         case PLAYING:
             update_playing();

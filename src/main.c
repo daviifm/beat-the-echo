@@ -47,6 +47,28 @@ const Line page_1[6] = {
 
 };
 
+const Line page_2[7] = {
+    {"There is still", 20, 0, 4},
+    {"something you", 32, 0, 4},
+    {"need to do", 44, 0, 4},
+    {"It's not easy", 68, 150, 4},
+    {"Few may succeed", 84, 270, 4},
+    {"Can you help me?", 108, 420, 4},
+    {"Press X", 140, 510, 4}
+};
+
+const Line page_3[9] = {
+    {"Good...", 8, 0, 4},
+    {"Now, listen to me", 24, 90, 4},
+    {"A world of nothing", 44, 240, 4},
+    {"lies ahead", 56, 240, 4},
+    {"There is only...", 76, 420, 4},
+    {"SILENCE", 90, 540, 2},
+    {"waiting for you", 104, 630, 4},
+    {"Are you ready?", 124, 750, 4},
+    {"Press X", 144, 840, 4},
+};
+
 Position hero = {76, 76};
 Position tape = {50, 50};
 Position history[HISTORY_SIZE];
@@ -200,7 +222,42 @@ void update_rules() {
 }
 
 void update_transition() {
-    draw_page(page_1, 6);
+    int32_t last_time = 0;
+
+    if (transition_page == 1) {
+        draw_page(page_1, 6);
+        last_time = 480;
+    }
+
+    if (transition_page == 2) {
+        draw_page(page_2, 7);
+        last_time = 510;
+    }
+
+    if (transition_page == 3) {
+        draw_page(page_3, 9);
+        last_time = 840;
+    }
+
+    if (pressed & BUTTON_1) {
+        if (transition_timer < last_time) {
+            transition_timer = last_time;
+        }
+        else if (transition_page < 3) {
+            transition_page += 1;
+            transition_timer = 0;
+        }
+
+        else {
+            state = TITLE;
+        }
+    }
+
+    if (transition_page == 1 && transition_timer == 600) {
+        transition_page += 1;
+        transition_timer = 0;
+    }
+
     transition_timer += 1;
 }
 

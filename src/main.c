@@ -47,17 +47,16 @@ const Line page_1[6] = {
 
 };
 
-const Line page_2[7] = {
+const Line page_2[6] = {
     {"There is still", 20, 0, 4},
     {"something you", 32, 0, 4},
     {"need to do", 44, 0, 4},
     {"It's not easy", 68, 150, 4},
     {"Few may succeed", 84, 270, 4},
-    {"Can you help me?", 108, 420, 4},
-    {"Press X", 140, 510, 4}
+    {"Can you help me?", 108, 420, 4}
 };
 
-const Line page_3[9] = {
+const Line page_3[8] = {
     {"Good...", 8, 0, 4},
     {"Now, listen to me", 24, 90, 4},
     {"A world of nothing", 44, 240, 4},
@@ -66,7 +65,6 @@ const Line page_3[9] = {
     {"SILENCE", 90, 540, 2},
     {"waiting for you", 104, 630, 4},
     {"Are you ready?", 124, 750, 4},
-    {"Press X", 144, 840, 4},
 };
 
 Position hero = {76, 76};
@@ -230,12 +228,12 @@ void update_transition() {
     }
 
     if (transition_page == 2) {
-        draw_page(page_2, 7);
+        draw_page(page_2, 6);
         last_time = 510;
     }
 
     if (transition_page == 3) {
-        draw_page(page_3, 9);
+        draw_page(page_3, 8);
         last_time = 840;
     }
 
@@ -256,6 +254,13 @@ void update_transition() {
     if (transition_page == 1 && transition_timer == 600) {
         transition_page += 1;
         transition_timer = 0;
+    }
+
+    int32_t blink = (transition_timer - last_time) % 60;
+
+    if (transition_page > 1 && transition_timer >= last_time && blink < 40) {
+        *DRAW_COLORS = 4;
+        text("Press X", 52, 144);
     }
 
     transition_timer += 1;
@@ -327,7 +332,7 @@ void update_playing() {
                 int32_t echo_slot = past_frame % HISTORY_SIZE;
                 if (note_history[echo_slot] > 0 && i <= 3)
                     tone((uint32_t)note_history[echo_slot], 5 | (20 << 8), (uint32_t)(32 - i*8), TONE_PULSE2 | TONE_MODE3);
-                int32_t blink = echo_grace[i]% 10;
+                int32_t blink = echo_grace[i] % 10;
                 if (blink < 5)
                     blit(note_sprite, history[echo_slot].x, history[echo_slot].y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
                 if (echo_grace[i] > 0) {
@@ -368,6 +373,11 @@ void update () {
     uint8_t gamepad = *GAMEPAD1;
     pressed = gamepad & ~previous_gamepad;
     previous_gamepad = gamepad;
+
+    if ((pressed & BUTTON_1) && state != PLAYING && state != TRANSITION) {
+        tone(784, 2 | (10 << 8), 40, TONE_PULSE1 | TONE_MODE3);
+    }
+
     switch (state) {
         case TITLE:
             update_title();

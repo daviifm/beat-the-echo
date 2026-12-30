@@ -9,6 +9,7 @@
 #define FPS 60
 #define ECHO_HITBOX 6
 #define GOAL 15
+#define LETTER_DELAY 3
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
 #define TAPE_LIFE (6 * FPS)
@@ -42,15 +43,14 @@ const Line page_1[6] = {
     {"You beat the echoes", 40, 90, 0},
     {"But...", 64, 270, 4},
     {"You don't think", 88, 360, 4},
-    {"it's over", 100, 360, 4},
+    {"it's over", 100, 405, 4},
     {"do you?", 124, 480, 4}
-
 };
 
 const Line page_2[6] = {
     {"There is still", 20, 0, 4},
-    {"something you", 32, 0, 4},
-    {"need to do", 44, 0, 4},
+    {"something you", 32, 42, 4},
+    {"need to do", 44, 81, 4},
     {"It's not easy", 68, 150, 4},
     {"Few may succeed", 84, 270, 4},
     {"Can you help me?", 108, 420, 4}
@@ -60,7 +60,7 @@ const Line page_3[8] = {
     {"Good...", 8, 0, 4},
     {"Now, listen to me", 24, 90, 4},
     {"A world of nothing", 44, 240, 4},
-    {"lies ahead", 56, 240, 4},
+    {"lies ahead", 56, 294, 4},
     {"There is only...", 76, 420, 4},
     {"SILENCE", 90, 540, 2},
     {"waiting for you", 104, 630, 4},
@@ -143,15 +143,27 @@ void draw_score() {
 
 void draw_page(const Line* lines, int32_t count) {
     for (int32_t i = 0; i < count && transition_timer >= lines[i].time; i++) {
-        int32_t x = ((SCREEN_SIZE / 2) - 4 * (int32_t)strlen(lines[i].message));
+
+        int32_t length = (int32_t)strlen(lines[i].message);
+        int32_t x = ((SCREEN_SIZE / 2) - 4 * length);
+        int32_t visible = (transition_timer - lines[i].time) / LETTER_DELAY + 1;
+        if (visible > length || lines[i].color == 0) {
+            visible = length;
+        }
+        
+        char visible_text[21];
+        memcpy(visible_text, lines[i].message, (size_t)visible);
+        visible_text[visible] = '\0';
+
+        
         if (lines[i].color == 0) {
-            draw_text(lines[i].message, x, lines[i].y);
+            draw_text(visible_text, x, lines[i].y);
         }
         else if (lines[i].color == 2) {
-            draw_silence(lines[i].message, x, lines[i].y);
+            draw_silence(visible_text, x, lines[i].y);
         }
         else {
-            draw_dark_text(lines[i].message, x, lines[i].y);
+            draw_dark_text(visible_text, x, lines[i].y);
         }
     }
 }
@@ -241,7 +253,7 @@ void update_transition() {
 
     if (transition_page == 1) {
         draw_page(page_1, 6);
-        last_time = 480;
+        last_time = 501;
     }
 
     if (transition_page == 2) {

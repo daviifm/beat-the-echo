@@ -110,6 +110,21 @@ void draw_text(const char* message, int32_t x, int32_t y) {
     text(message, x, y);
 }
 
+void draw_dark_text(const char* message, int32_t x, int32_t y) {
+    *DRAW_COLORS = 2;
+    text(message, x + 1, y + 1);
+    *DRAW_COLORS = 4;
+    text(message, x, y);
+}
+
+void draw_silence(const char* message, int32_t x, int32_t y) {
+    int32_t shift = (transition_timer / 4) % 3 - 1;
+    *DRAW_COLORS = 3;
+    text(message, x + shift, y + 1);
+    *DRAW_COLORS = 2;
+    text(message, x, y);
+}
+
 void draw_number(int32_t number, int32_t x, int32_t y) {
     char number_text[3];
     number_text[0] = (char)((number / 10) + '0');
@@ -132,9 +147,11 @@ void draw_page(const Line* lines, int32_t count) {
         if (lines[i].color == 0) {
             draw_text(lines[i].message, x, lines[i].y);
         }
+        else if (lines[i].color == 2) {
+            draw_silence(lines[i].message, x, lines[i].y);
+        }
         else {
-            *DRAW_COLORS = (uint16_t)lines[i].color;
-            text(lines[i].message, x, lines[i].y);
+            draw_dark_text(lines[i].message, x, lines[i].y);
         }
     }
 }
@@ -259,8 +276,7 @@ void update_transition() {
     int32_t blink = (transition_timer - last_time) % 60;
 
     if (transition_page > 1 && transition_timer >= last_time && blink < 40) {
-        *DRAW_COLORS = 4;
-        text("Press X", 52, 144);
+        draw_dark_text("Press X", 52, 144);
     }
 
     transition_timer += 1;

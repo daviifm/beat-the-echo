@@ -8,12 +8,14 @@
 #define HUD_HEIGHT 16
 #define FPS 60
 #define ECHO_HITBOX 6
-#define GOAL 0
+#define GOAL 15
 #define LETTER_DELAY 3
+#define FALLING_NOTES 14
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
 #define TAPE_LIFE (6 * FPS)
 #define HISTORY_SIZE (MAX_ECHOES * ECHO_DELAY)
+#define VICTORY_TIME (8 * FPS)
 
 typedef struct {
     int32_t x;
@@ -41,10 +43,10 @@ const uint8_t tape_sprite[16] = { 0xff,0xff,0x00,0x00,0x2a,0xa8,0x2c,0x38,0x2a,0
 const Line page_1[6] = {
     {"Congratulations!", 24, 0, 0},
     {"You beat the echoes", 40, 90, 0},
-    {"But...", 64, 270, 4},
-    {"You don't think", 88, 360, 4},
-    {"it's over", 100, 405, 4},
-    {"do you?", 124, 480, 4}
+    {"But...", 64, VICTORY_TIME, 4},
+    {"You don't think", 88, VICTORY_TIME + 90, 4},
+    {"it's over", 100, VICTORY_TIME + 135, 4},
+    {"do you?", 124, VICTORY_TIME + 210, 4}
 };
 
 const Line page_2[6] = {
@@ -139,6 +141,16 @@ void draw_score() {
     *DRAW_COLORS = 4;
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
     rect(0, 13, (uint32_t)((tape_timer * SCREEN_SIZE) / TAPE_LIFE), 2);
+}
+
+void draw_falling_notes(int32_t timer) {
+    for (int32_t i = 0; i < FALLING_NOTES; i++) {
+        int32_t x = (i * 105) % (SCREEN_SIZE - HERO_SIZE);
+        int32_t speed = 2 + i % 3;
+        int32_t y = (i * 79 + timer * speed / 3) % (SCREEN_SIZE + HERO_SIZE) - HERO_SIZE;
+        *DRAW_COLORS = (uint16_t)(2 + i % 2);
+        blit(note_sprite, x, y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+    }
 }
 
 void draw_page(const Line* lines, int32_t count) {
@@ -257,8 +269,14 @@ void update_transition() {
     int32_t last_time = 0;
 
     if (transition_page == 1) {
+        if (transition_timer < VICTORY_TIME) {
+            draw_falling_notes(transition_timer);
+            if (transition_timer > 150 && (transition_timer % 60 < 40)) {
+                draw_text("Press X", 52, 108);
+            }
+        }
         draw_page(page_1, 6);
-        last_time = 501;
+        last_time = VICTORY_TIME + 231;
     }
 
     if (transition_page == 2) {
@@ -271,21 +289,23 @@ void update_transition() {
         last_time = 840;
     }
 
-    if (pressed & BUTTON_1) {
-        if (transition_timer < last_time) {
+    if(pressed && BUTTON_1) {
+        if (transition_page == 1 && transition_timer < VICTORY_TIME) {
+            transition_timer = VICTORY_TIME;
+        }
+        else if (transition_timer < last_time) {
             transition_timer = last_time;
         }
         else if (transition_page < 3) {
             transition_page += 1;
             transition_timer = 0;
         }
-
         else {
             state = TITLE;
         }
     }
 
-    if (transition_page == 1 && transition_timer == 600) {
+    if (transition_page == 1 && transition_timer == (VICTORY_TIME + 330)) {
         transition_page += 1;
         transition_timer = 0;
     }
@@ -295,7 +315,7 @@ void update_transition() {
     if (transition_page > 1 && transition_timer >= last_time && blink < 40) {
         draw_dark_text("Press X", 52, 144);
     }
-
+    
     transition_timer += 1;
 }
 

@@ -8,7 +8,7 @@
 #define HUD_HEIGHT 16
 #define FPS 60
 #define ECHO_HITBOX 6
-#define GOAL 15
+#define GOAL 0
 #define LETTER_DELAY 3
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
@@ -146,7 +146,13 @@ void draw_page(const Line* lines, int32_t count) {
 
         int32_t length = (int32_t)strlen(lines[i].message);
         int32_t x = ((SCREEN_SIZE / 2) - 4 * length);
-        int32_t visible = (transition_timer - lines[i].time) / LETTER_DELAY + 1;
+        int32_t elapsed = (transition_timer - lines[i].time);
+        int32_t visible =  elapsed / LETTER_DELAY + 1;
+        if (lines[i].color == 4 && (elapsed < (length*LETTER_DELAY)) && elapsed % LETTER_DELAY == 0) {
+            char letter = lines[i].message[visible - 1];
+            if (letter != ' ') 
+                tone(330, 1 | (2 << 8), 25, TONE_PULSE1 | TONE_MODE3);
+        }
         if (visible > length || lines[i].color == 0) {
             visible = length;
         }
@@ -154,7 +160,6 @@ void draw_page(const Line* lines, int32_t count) {
         char visible_text[21];
         memcpy(visible_text, lines[i].message, (size_t)visible);
         visible_text[visible] = '\0';
-
         
         if (lines[i].color == 0) {
             draw_text(visible_text, x, lines[i].y);

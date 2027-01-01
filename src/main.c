@@ -324,12 +324,17 @@ void update_transition() {
 
 void update_game_over() {
 
-    draw_text("Game Over!", 40, 60);
-    draw_text("Press X to Restart", 8, 80);
+    draw_text("Game Over!", 40, 56);
     draw_text("Score: ", 46, 3);
     draw_number(score, 98, 3);
-    draw_text("High Score: ", 26, 120);
-    draw_number(high_score, 118, 120);
+    draw_text("High Score: ", 26, 76);
+    draw_number(high_score, 118, 76);
+
+    int32_t blink = title_timer % 60;
+    if (blink < 40)
+        draw_text("Press X to Restart", 8, 136);
+
+    title_timer += 1;
 
     if (pressed & BUTTON_1) {
         reset_game();

@@ -13,6 +13,7 @@
 #define FALLING_NOTES 14
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
+#define DEATH_PAUSE (1 * FPS)
 #define TAPE_LIFE (6 * FPS)
 #define HISTORY_SIZE (MAX_ECHOES * ECHO_DELAY)
 #define VICTORY_TIME (8 * FPS)
@@ -35,6 +36,7 @@ typedef enum {
     RULES,
     TRANSITION,
     PLAYING,
+    DYING,
     GAME_OVER
 } State;
 
@@ -86,6 +88,7 @@ uint8_t previous_gamepad = 0;
 uint8_t pressed = 0;
 int32_t transition_timer = 0;
 int32_t transition_page = 0;
+int32_t death_timer = 0;
 
 bool is_colliding(Position a, Position b, int32_t size) {
     return (a.x + (size - 1) >= b.x) && (a.y + (size - 1) >= b.y) && (a.x <= b.x + (size - 1)) && (a.y <= b.y + (size - 1));
@@ -289,7 +292,7 @@ void update_transition() {
         last_time = 840;
     }
 
-    if(pressed && BUTTON_1) {
+    if(pressed & BUTTON_1) {
         if (transition_page == 1 && transition_timer < VICTORY_TIME) {
             transition_timer = VICTORY_TIME;
         }
@@ -392,14 +395,9 @@ void update_playing() {
                     echo_grace[i] -= 1; 
                 } 
                 else if (is_colliding(hero, history[echo_slot], ECHO_HITBOX)) {
-                    if(score > GOAL) {
-                        state = TRANSITION;
-                        transition_page = 1;
-                        transition_timer = 0;
-                    }
-                    else {
-                        state = GAME_OVER;
-                    }
+                    state = DYING;
+                    death_timer = 0;
+                    *SYSTEM_FLAGS = SYSTEM_PRESERVE_FRAMEBUFFER;
                     tone(400 | (80 << 16), 10 | (50 << 8), 50, TONE_PULSE2 | TONE_MODE3);
                     if (score > high_score) {
                         high_score = score;
@@ -422,12 +420,37 @@ void update_playing() {
     draw_score();
 }
 
+void update_dying() {
+    if (death_timer % 10 < 5) {
+        *DRAW_COLORS = 4;
+        blit(note_sprite, hero.x, hero.y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+    } 
+    else {
+        *DRAW_COLORS = 3;
+        blit(note_sprite, hero.x, hero.y, HERO_SIZE, HERO_SIZE, BLIT_1BPP);
+    }
+
+    death_timer += 1;
+
+    if (death_timer >= DEATH_PAUSE) {
+        *SYSTEM_FLAGS = 0;
+        if (score > GOAL) {
+            state = TRANSITION;
+            transition_page = 1;
+            transition_timer = 0;
+        }
+        else {
+            state = GAME_OVER;
+        }
+    }
+}
+
 void update () {
     uint8_t gamepad = *GAMEPAD1;
     pressed = gamepad & ~previous_gamepad;
     previous_gamepad = gamepad;
 
-    if ((pressed & BUTTON_1) && state != PLAYING && state != TRANSITION) {
+    if ((pressed & BUTTON_1) && state != PLAYING && state != TRANSITION && state != DYING) {
         tone(784, 2 | (10 << 8), 40, TONE_PULSE1 | TONE_MODE3);
     }
 
@@ -446,6 +469,9 @@ void update () {
             break;
         case PLAYING:
             update_playing();
+            break;
+        case DYING:
+            update_dying();
             break;
         case GAME_OVER:
             update_game_over();

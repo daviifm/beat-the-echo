@@ -8,12 +8,14 @@
 #define HUD_HEIGHT 16
 #define FPS 60
 #define ECHO_HITBOX 6
-#define GOAL 15
+#define GOAL 1
 #define LETTER_DELAY 3
 #define FALLING_NOTES 14
+#define GOAL_NOTE_DELAY 6
 #define ECHO_DELAY (1 * FPS)
 #define ECHO_GRACE (1 * FPS)
 #define DEATH_PAUSE (1 * FPS)
+#define GOAL_EFFECT (2 * FPS)
 #define TAPE_LIFE (6 * FPS)
 #define HISTORY_SIZE (MAX_ECHOES * ECHO_DELAY)
 #define VICTORY_TIME (8 * FPS)
@@ -89,6 +91,8 @@ uint8_t pressed = 0;
 int32_t transition_timer = 0;
 int32_t transition_page = 0;
 int32_t death_timer = 0;
+int32_t goal_timer = 0;
+const int32_t goal_notes[4] = {523, 659, 784, 1047};
 
 bool is_colliding(Position a, Position b, int32_t size) {
     return (a.x + (size - 1) >= b.x) && (a.y + (size - 1) >= b.y) && (a.x <= b.x + (size - 1)) && (a.y <= b.y + (size - 1));
@@ -102,6 +106,7 @@ void reset_game() {
     frame_counter = 0;
     echo_counter = 0;
     score = 0;
+    goal_timer = 0;
     tape_timer = TAPE_LIFE;
     state = PLAYING;
 }
@@ -139,11 +144,19 @@ void draw_number(int32_t number, int32_t x, int32_t y) {
 }
 
 void draw_score() {
-    draw_text("Score: ", 46, 3);
-    draw_number(score, 98, 3);
     *DRAW_COLORS = 4;
     hline(0, HUD_HEIGHT - 1, SCREEN_SIZE);
     rect(0, 13, (uint32_t)((tape_timer * SCREEN_SIZE) / TAPE_LIFE), 2);
+    if (goal_timer > 0) {
+        if (goal_timer % 20 < 14) {
+            draw_text("Goal reached!", 28, 3);
+        }
+        goal_timer -= 1;
+    }
+    else {
+        draw_text("Score: ", 46, 3);
+        draw_number(score, 98, 3);
+    }
 }
 
 void draw_falling_notes(int32_t timer) {
@@ -379,11 +392,20 @@ void update_playing() {
         played = scale[score % 5];
         tone((uint32_t)played, 5 | (20 << 8), 40, TONE_PULSE1 | TONE_MODE3);
         score += 1;
+        if (score == (GOAL + 1)) {
+            goal_timer = GOAL_EFFECT;
+        }
         next_tape();
     }
     else if (tape_timer <= 0) {
         tone(440 | (110 << 16), 5 | (30 << 8), 80, TONE_TRIANGLE);
         next_tape();
+    }
+
+    int32_t goal_elapsed = GOAL_EFFECT - goal_timer;
+
+    if (goal_timer > 0 && goal_elapsed % GOAL_NOTE_DELAY == 0 && (goal_elapsed / GOAL_NOTE_DELAY) < 4) {
+        tone((uint32_t)goal_notes[goal_elapsed / GOAL_NOTE_DELAY], 5 | (20 << 8), 40, TONE_PULSE1 | TONE_MODE3);
     }
     
     for (int32_t i = 1; i <= echo_counter; i++) {
